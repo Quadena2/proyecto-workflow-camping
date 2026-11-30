@@ -105,6 +105,7 @@ public class UsuarioService implements UserDetailsService {
         return obtenerPorId(id);
     }
 
+    @Transactional
     public void cambiarEstado(Long id, boolean activo) {
         if (usuarioRepository.findById(id).isEmpty()) {
             throw new RecursoNoEncontradoException("Usuario no encontrado con id: " + id);
