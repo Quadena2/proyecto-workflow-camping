@@ -1,7 +1,7 @@
 package com.camp_colibri.campamento.dto.response;
 
 import java.time.OffsetDateTime;
-import jakarta.validation.constraints.*;
+
 import com.camp_colibri.campamento.model.Usuario;
 import com.camp_colibri.campamento.model.enums.Rol;
 
