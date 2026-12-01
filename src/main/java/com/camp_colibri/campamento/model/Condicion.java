@@ -2,8 +2,6 @@ package com.camp_colibri.campamento.model;
 
 import java.time.OffsetDateTime;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
-
 import com.camp_colibri.campamento.model.enums.TipoEvaluacion;
 
 import lombok.AllArgsConstructor;
