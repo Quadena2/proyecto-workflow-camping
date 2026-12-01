@@ -1,0 +1,254 @@
+/* Estilos minimalistas para tablas, formularios y navegacion */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #222;
+    background-color: #f5f6f8;
+}
+
+.navbar {
+    background-color: #1f3a2e;
+    color: #fff;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.navbar a {
+    color: #e6f2ec;
+    text-decoration: none;
+    margin-right: 14px;
+}
+
+.navbar a:hover {
+    text-decoration: underline;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 15px;
+    margin-right: 20px;
+}
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.contenedor {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 0 16px;
+}
+
+.caja {
+    background: #fff;
+    border: 1px solid #d9dee3;
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+h1, h2, h3 {
+    margin-top: 0;
+}
+
+/* Tablas sencillas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+th, td {
+    border: 1px solid #d9dee3;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background-color: #eef2f5;
+    font-weight: bold;
+}
+
+tr:nth-child(even) td {
+    background-color: #fafbfc;
+}
+
+/* Formularios */
+.campo {
+    margin-bottom: 12px;
+}
+
+.campo label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+select,
+textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid #bfc7cf;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
+.fila-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.fila-form .campo {
+    flex: 1;
+    min-width: 180px;
+    margin-bottom: 0;
+}
+
+/* Botones */
+button, .btn {
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid #1f3a2e;
+    background-color: #1f3a2e;
+    color: #fff;
+    border-radius: 3px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+button:hover, .btn:hover {
+    background-color: #2b5040;
+}
+
+.btn-secundario {
+    background-color: #fff;
+    color: #222;
+    border-color: #aeb7c0;
+}
+
+.btn-secundario:hover {
+    background-color: #eef2f5;
+}
+
+.btn-peligro {
+    background-color: #b02a37;
+    border-color: #b02a37;
+}
+
+.btn-peligro:hover {
+    background-color: #8f212c;
+}
+
+.btn-chico {
+    padding: 4px 9px;
+    font-size: 12px;
+}
+
+.acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+/* Etiquetas de estado */
+.badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    background-color: #e9ecef;
+    color: #333;
+}
+
+.badge-BORRADOR { background-color: #fff3cd; color: #7a5a00; }
+.badge-EN_CURSO, .badge-ACTIVO { background-color: #d1e7dd; color: #0f5132; }
+.badge-FINALIZADO { background-color: #cfe2ff; color: #084298; }
+.badge-INACTIVO, .badge-CANCELADO { background-color: #f8d7da; color: #842029; }
+
+/* Alertas */
+.alerta {
+    padding: 10px 12px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+    display: none;
+}
+
+.alerta.visible { display: block; }
+.alerta-ok { background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+.alerta-error { background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+.alerta-info { background-color: #cff4fc; color: #055160; border: 1px solid #b6effb; }
+
+/* Login centrado */
+.login-caja {
+    max-width: 420px;
+    margin: 50px auto;
+}
+
+.texto-suave {
+    color: #666;
+    font-size: 12px;
+}
+
+.opcion-radio {
+    display: block;
+    padding: 6px 8px;
+    border: 1px solid #d9dee3;
+    border-radius: 3px;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.opcion-radio input {
+    margin-right: 6px;
+}
+
+.pasos-barra {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.paso-item {
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 12px;
+    background: #f8f9fa;
+}
+
+.paso-item.activo {
+    background: #1f3a2e;
+    color: #fff;
+    border-color: #1f3a2e;
+    font-weight: bold;
+}

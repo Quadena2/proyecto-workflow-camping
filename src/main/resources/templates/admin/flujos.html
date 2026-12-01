@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Diseno de Flujos - Camping Workflow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body th:attr="data-rol=${rolActual}">
+
+<div th:replace="~{fragments/navbar :: barra}"></div>
+
+<div class="contenedor">
+    <!-- Guia corta para crear flujos nuevos paso a paso -->
+    <div class="caja" style="background: #f0f6f3;">
+        <strong>Como crear un flujo nuevo:</strong>
+        1) Crealo abajo en estado <code>BORRADOR</code> &rarr;
+        2) Pulsa <strong>Disenar</strong> y agrega primero tus nodos <code>FIN</code> y tus <code>TAREA</code> &rarr;
+        3) Conecta las flechas (<em>Siguiente proceso</em> o una <em>Condicion</em>) &rarr;
+        4) Edita el flujo y cambialo a <code>ACTIVO</code>.
+    </div>
+
+    <div id="alerta-diseno" class="alerta"></div>
+
+    <!-- Asistente Atras/Siguiente para crear o editar un flujo (persiste en /api/borradores) -->
+    <div class="caja">
+        <h3 id="titulo-wizard-flujo">Asistente de Flujo (con Borrador Atras / Siguiente)</h3>
+        <div class="pasos-barra">
+            <div id="wiz-ind-1" class="paso-item activo">Paso 1: Identificacion</div>
+            <div id="wiz-ind-2" class="paso-item">Paso 2: Descripcion y estado</div>
+        </div>
+
+        <input type="hidden" id="flujo-edit-id">
+
+        <!-- Paso 1 del asistente -->
+        <div id="wiz-paso-1">
+            <div class="fila-form">
+                <div class="campo">
+                    <label for="flujo-codigo">Codigo *</label>
+                    <input type="text" id="flujo-codigo" placeholder="Ej. MANTENIMIENTO_PARCELA" maxlength="40">
+                </div>
+                <div class="campo">
+                    <label for="flujo-nombre">Nombre *</label>
+                    <input type="text" id="flujo-nombre" placeholder="Ej. Flujo de mantenimiento de parcela" maxlength="120">
+                </div>
+            </div>
+            <div class="acciones">
+                <button type="button" onclick="irPasoFlujo(2)">Siguiente &rarr; (guarda borrador)</button>
+                <button type="button" class="btn-secundario" onclick="descartarBorradorFlujo()">Limpiar borrador</button>
+            </div>
+        </div>
+
+        <!-- Paso 2 del asistente -->
+        <div id="wiz-paso-2" style="display: none;">
+            <p class="texto-suave">Flujo: <strong id="wiz-resumen-codigo"></strong> - <span id="wiz-resumen-nombre"></span></p>
+            <div class="fila-form">
+                <div class="campo">
+                    <label for="flujo-descripcion">Descripcion</label>
+                    <textarea id="flujo-descripcion" placeholder="Describe el proposito del flujo..."></textarea>
+                </div>
+                <div class="campo" style="max-width: 220px;">
+                    <label for="flujo-estado">Estado</label>
+                    <select id="flujo-estado">
+                        <option value="BORRADOR">BORRADOR</option>
+                        <option value="ACTIVO">ACTIVO</option>
+                        <option value="INACTIVO">INACTIVO</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button type="button" class="btn-secundario" onclick="irPasoFlujo(1)">&larr; Atras (guarda borrador)</button>
+                <button type="button" onclick="confirmarGuardarFlujo()">Confirmar y guardar flujo</button>
+                <button type="button" class="btn-secundario" onclick="descartarBorradorFlujo()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Flujos -->
+    <div class="caja">
+        <h2>Flujos registrados</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Codigo</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th>Integridad</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-flujos">
+            <tr><td colspan="6" class="texto-suave">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Detalle del flujo seleccionado: Procesos y Condiciones -->
+    <div id="panel-detalle-flujo" style="display: none;">
+        <div class="caja">
+            <h2>Procesos del flujo: <span id="detalle-flujo-titulo"></span></h2>
+            <div id="alerta-proceso" class="alerta"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Codigo</th>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Rol</th>
+                    <th>Orden</th>
+                    <th>Inicial</th>
+                    <th>Siguiente / Resultado</th>
+                    <th>Bloqueo</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tbody-procesos">
+                <tr><td colspan="10" class="texto-suave">Cargando...</td></tr>
+                </tbody>
+            </table>
+
+            <!-- Formulario simple de Proceso (oculta campos incompatibles entre TAREA y FIN) -->
+            <h3 id="titulo-form-proceso" style="margin-top: 18px;">Agregar proceso</h3>
+            <p class="texto-suave">
+                Tip: crea primero los nodos <strong>FIN</strong> y luego las <strong>TAREA</strong>, o crea las tareas sin "Siguiente proceso" y conectalas despues con Editar o con una Condicion.
+            </p>
+            <form id="form-proceso">
+                <input type="hidden" id="proc-id">
+                <div class="fila-form">
+                    <div class="campo" style="max-width: 140px;">
+                        <label for="proc-codigo">Codigo *</label>
+                        <input type="text" id="proc-codigo" required maxlength="20" placeholder="Ej. P1 o FIN_OK">
+                    </div>
+                    <div class="campo">
+                        <label for="proc-nombre">Nombre *</label>
+                        <input type="text" id="proc-nombre" required maxlength="120" placeholder="Ej. Reportar problema">
+                    </div>
+                    <div class="campo" style="max-width: 130px;">
+                        <label for="proc-tipo">Tipo *</label>
+                        <select id="proc-tipo" onchange="ajustarCamposTipoProceso()">
+                            <option value="TAREA">TAREA</option>
+                            <option value="FIN">FIN</option>
+                        </select>
+                    </div>
+                    <div class="campo" style="max-width: 100px;">
+                        <label for="proc-orden">Orden</label>
+                        <input type="number" id="proc-orden" value="1">
+                    </div>
+                </div>
+
+                <!-- Campos exclusivos de TAREA -->
+                <div id="bloque-campos-tarea" class="fila-form" style="margin-top: 10px;">
+                    <div class="campo" style="max-width: 170px;">
+                        <label for="proc-rol">Rol responsable *</label>
+                        <select id="proc-rol">
+                            <option value="">-- Selecciona --</option>
+                            <option value="CAMPISTA">CAMPISTA</option>
+                            <option value="RECEPCION">RECEPCION</option>
+                            <option value="ALMACEN">ALMACEN</option>
+                            <option value="GUARDAPARQUE">GUARDAPARQUE</option>
+                            <option value="ADMIN">ADMIN</option>
+                        </select>
+                    </div>
+                    <div class="campo" style="max-width: 130px;">
+                        <label for="proc-inicial">Es inicial?</label>
+                        <select id="proc-inicial">
+                            <option value="false">No</option>
+                            <option value="true">Si</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="proc-siguiente">Siguiente proceso (dejar vacio si sale por condicion)</label>
+                        <select id="proc-siguiente"></select>
+                    </div>
+                    <div class="campo">
+                        <label for="proc-etiqueta">Texto del boton</label>
+                        <input type="text" id="proc-etiqueta" maxlength="60" placeholder="Ej. Enviar solicitud">
+                    </div>
+                </div>
+
+                <!-- Campo exclusivo de FIN -->
+                <div id="bloque-campos-fin" class="fila-form" style="margin-top: 10px; display: none;">
+                    <div class="campo" style="max-width: 320px;">
+                        <label for="proc-resultado">Resultado final *</label>
+                        <input type="text" id="proc-resultado" maxlength="30" placeholder="Ej. COMPLETADO o RECHAZADO">
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <button type="submit">Guardar proceso</button>
+                    <button type="button" id="btn-cancelar-proceso" class="btn-secundario" style="display: none;"
+                            onclick="limpiarFormProceso()">Cancelar edicion</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Condiciones y ramas -->
+        <div class="caja">
+            <h2>Condiciones del flujo</h2>
+            <div id="alerta-condicion" class="alerta"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Codigo</th>
+                    <th>Pregunta</th>
+                    <th>Tipo</th>
+                    <th>Campo / Origen</th>
+                    <th>Ramas (opciones)</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tbody-condiciones">
+                <tr><td colspan="7" class="texto-suave">Cargando...</td></tr>
+                </tbody>
+            </table>
+
+            <!-- Formulario simple de Condicion + ramas -->
+            <h3 id="titulo-form-condicion" style="margin-top: 18px;">Agregar condicion</h3>
+            <form id="form-condicion">
+                <input type="hidden" id="cond-id">
+                <div class="fila-form">
+                    <div class="campo" style="max-width: 130px;">
+                        <label for="cond-codigo">Codigo *</label>
+                        <input type="text" id="cond-codigo" required maxlength="20" placeholder="C1">
+                    </div>
+                    <div class="campo">
+                        <label for="cond-pregunta">Pregunta *</label>
+                        <input type="text" id="cond-pregunta" required maxlength="200" placeholder="Ej. Se aprueba?">
+                    </div>
+                    <div class="campo" style="max-width: 150px;">
+                        <label for="cond-tipo">Evaluacion *</label>
+                        <select id="cond-tipo" onchange="ajustarCamposTipoCondicion()">
+                            <option value="MANUAL">MANUAL</option>
+                            <option value="AUTOMATICA">AUTOMATICA</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fila-form" style="margin-top: 10px;">
+                    <div class="campo" id="grupo-cond-campo" style="display: none;">
+                        <label for="cond-campo">Campo evaluado en datos *</label>
+                        <input type="text" id="cond-campo" maxlength="60" placeholder="Ej. alquila_equipo">
+                    </div>
+                    <div class="campo">
+                        <label for="cond-origen">Proceso origen (dejar vacio si es encadenada)</label>
+                        <select id="cond-origen"></select>
+                    </div>
+                </div>
+
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong>Ramas / opciones de decision</strong>
+                        <button type="button" class="btn-secundario btn-chico" onclick="agregarFilaOpcion()">+ Agregar rama</button>
+                    </div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Valor *</th>
+                            <th>Etiqueta *</th>
+                            <th>Tipo destino</th>
+                            <th>Destino *</th>
+                            <th>Comentario?</th>
+                            <th>Quitar</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody-opciones-form"></tbody>
+                    </table>
+                </div>
+
+                <div class="acciones">
+                    <button type="submit">Guardar condicion</button>
+                    <button type="button" id="btn-cancelar-condicion" class="btn-secundario" style="display: none;"
+                            onclick="limpiarFormCondicion()">Cancelar edicion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ws.js}"></script>
+<script th:src="@{/js/admin-flujos.js}"></script>
+</body>
+</html>

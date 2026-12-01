@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Tarea - Camping Workflow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body th:attr="data-instancia-id=${instanciaId}, data-rol=${rolActual}">
+
+<div th:replace="~{fragments/navbar :: barra}"></div>
+
+<div class="contenedor">
+    <div style="margin-bottom: 12px;">
+        <a th:href="@{/bandeja}" class="btn btn-secundario btn-chico">&larr; Volver a mi bandeja</a>
+    </div>
+
+    <div id="alerta-tarea" class="alerta"></div>
+
+    <!-- Cabecera de la instancia -->
+    <div class="caja">
+        <h2 id="titulo-instancia">Cargando instancia...</h2>
+        <table>
+            <tbody>
+            <tr>
+                <th style="width: 180px;">Flujo</th>
+                <td id="meta-flujo">-</td>
+                <th style="width: 180px;">Estado</th>
+                <td><span id="meta-estado" class="badge">-</span></td>
+            </tr>
+            <tr>
+                <th>Proceso actual</th>
+                <td id="meta-proceso">-</td>
+                <th>Rol responsable</th>
+                <td id="meta-rol">-</td>
+            </tr>
+            <tr>
+                <th>Solicitante</th>
+                <td id="meta-creador" colspan="3">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Aviso cuando la instancia esta en otro rol o finalizada -->
+    <div id="aviso-espera" class="alerta visible alerta-info" style="display: none;"></div>
+
+    <!-- Area de ejecucion (solo visible si puedeActuar == true) -->
+    <div id="caja-accion" class="caja" style="display: none;">
+        <div id="barra-pasos" class="pasos-barra" style="display: none;"></div>
+
+        <div class="campo">
+            <label for="input-titulo-instancia">Titulo de la solicitud</label>
+            <input type="text" id="input-titulo-instancia">
+        </div>
+
+        <!-- Aqui se dibujan los campos dinamicos definidos en el JSON del proceso -->
+        <div id="campos-paso"></div>
+
+        <!-- Solo aparece si el proceso tiene condicion MANUAL (ej. C1 en P2 o C3 en P5) -->
+        <div id="caja-condicion" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #d9dee3;">
+            <h3 id="pregunta-condicion">Decision</h3>
+            <div id="opciones-condicion"></div>
+            <div class="campo" style="margin-top: 10px;">
+                <label for="input-comentario">Comentario</label>
+                <textarea id="input-comentario" placeholder="Escribe observaciones o motivo de la decision..."></textarea>
+            </div>
+        </div>
+
+        <div class="acciones">
+            <button type="button" id="btn-atras" class="btn-secundario" style="display: none;">&larr; Atras</button>
+            <button type="button" id="btn-guardar-borrador" class="btn-secundario">Guardar borrador</button>
+            <button type="button" id="btn-siguiente" style="display: none;">Siguiente &rarr;</button>
+            <button type="button" id="btn-completar" style="display: none;">Confirmar</button>
+        </div>
+    </div>
+
+    <!-- Datos acumulados de pasos anteriores -->
+    <div class="caja">
+        <h3>Datos registrados en la instancia</h3>
+        <table>
+            <thead>
+            <tr>
+                <th style="width: 240px;">Campo</th>
+                <th>Valor</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-datos">
+            <tr><td colspan="2" class="texto-suave">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Bitacora de transiciones de esta instancia -->
+    <div class="caja">
+        <h3>Historial de transiciones</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Accion</th>
+                <th>Transicion</th>
+                <th>Decision</th>
+                <th>Comentario</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-logs">
+            <tr><td colspan="6" class="texto-suave">Cargando historial...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ws.js}"></script>
+<script th:src="@{/js/tarea.js}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav class="navbar" th:fragment="barra">
+    <div>
+        <span class="navbar-brand">Camping Workflow</span>
+        <a th:href="@{/bandeja}">Mi Bandeja</a>
+        <span sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/monitoreo}">Monitoreo y Logs</a>
+            <a th:href="@{/admin/flujos}">Diseno de Flujos</a>
+            <a th:href="@{/admin/usuarios}">Usuarios</a>
+            <a th:href="@{/swagger-ui.html}" target="_blank">Swagger</a>
+        </span>
+    </div>
+    <div class="navbar-user">
+        <span id="ws-estado" class="badge">Conectando...</span>
+        <span th:if="${usuarioActual != null}"
+              th:text="${usuarioActual.nombreCompleto + ' (' + rolActual + ')'}">Usuario</span>
+        <form th:action="@{/logout}" method="post" style="margin: 0;">
+            <button type="submit" class="btn-secundario btn-chico">Salir</button>
+        </form>
+    </div>
+</nav>
+</body>
+</html>

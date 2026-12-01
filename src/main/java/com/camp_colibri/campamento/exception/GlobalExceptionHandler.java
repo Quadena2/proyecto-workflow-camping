@@ -2,6 +2,7 @@ package com.camp_colibri.campamento.exception;
 
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -39,5 +40,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", mensaje));
+    }
+
+    // Cuando falla una restriccion UNIQUE, CHECK o FK RESTRICT de PostgreSQL -> HTTP 409
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> errorIntegridad(DataIntegrityViolationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("error", "Operacion rechazada por integridad de datos (duplicado o registro en uso)"));
     }
 }

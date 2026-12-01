@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion de Usuarios - Camping Workflow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body th:attr="data-rol=${rolActual}">
+
+<div th:replace="~{fragments/navbar :: barra}"></div>
+
+<div class="contenedor">
+    <div id="alerta-usuarios" class="alerta"></div>
+
+    <!-- Formulario para crear o editar usuario -->
+    <div class="caja">
+        <h3 id="titulo-form-usuario">Crear usuario</h3>
+        <form id="form-usuario">
+            <input type="hidden" id="usuario-id">
+            <div class="fila-form">
+                <div class="campo">
+                    <label for="usuario-username">Username *</label>
+                    <input type="text" id="usuario-username" required minlength="3" maxlength="30">
+                </div>
+                <div class="campo" id="grupo-password">
+                    <label for="usuario-password">Contrasena *</label>
+                    <input type="password" id="usuario-password" minlength="6">
+                </div>
+                <div class="campo">
+                    <label for="usuario-nombre">Nombre completo *</label>
+                    <input type="text" id="usuario-nombre" required maxlength="120">
+                </div>
+            </div>
+            <div class="fila-form" style="margin-top: 10px;">
+                <div class="campo">
+                    <label for="usuario-email">Email *</label>
+                    <input type="email" id="usuario-email" required>
+                </div>
+                <div class="campo">
+                    <label for="usuario-rol">Rol *</label>
+                    <select id="usuario-rol" required>
+                        <option value="CAMPISTA">CAMPISTA</option>
+                        <option value="RECEPCION">RECEPCION</option>
+                        <option value="ALMACEN">ALMACEN</option>
+                        <option value="GUARDAPARQUE">GUARDAPARQUE</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+                <div class="campo" id="grupo-activo" style="display: none;">
+                    <label for="usuario-activo">Estado</label>
+                    <select id="usuario-activo">
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button type="submit" id="btn-guardar-usuario">Guardar usuario</button>
+                <button type="button" id="btn-cancelar-usuario" class="btn-secundario" style="display: none;"
+                        onclick="limpiarFormulario()">Cancelar edicion</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla de usuarios -->
+    <div class="caja">
+        <h2>Usuarios del sistema</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-usuarios">
+            <tr><td colspan="7" class="texto-suave">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ws.js}"></script>
+<script th:src="@{/js/admin-usuarios.js}"></script>
+</body>
+</html>

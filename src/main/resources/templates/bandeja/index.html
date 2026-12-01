@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Bandeja - Camping Workflow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body th:attr="data-rol=${rolActual}">
+
+<div th:replace="~{fragments/navbar :: barra}"></div>
+
+<div class="contenedor">
+    <div id="alerta-bandeja" class="alerta"></div>
+
+    <!-- Solo se muestra si el rol tiene flujos disponibles para iniciar (ej. CAMPISTA) -->
+    <div id="caja-iniciar" class="caja" style="display: none;">
+        <h3>Nueva solicitud</h3>
+        <form id="form-iniciar" class="fila-form">
+            <div class="campo">
+                <label for="select-flujo">Flujo</label>
+                <select id="select-flujo" required></select>
+            </div>
+            <div class="campo">
+                <label for="input-titulo">Titulo / referencia (opcional)</label>
+                <input type="text" id="input-titulo" placeholder="Ej. Reserva fin de semana">
+            </div>
+            <div>
+                <button type="submit">Iniciar solicitud</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla principal de tareas de la bandeja del rol -->
+    <div class="caja">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Bandeja de tareas (<span th:text="${rolActual}">ROL</span>)</h2>
+            <button type="button" class="btn-secundario btn-chico" onclick="cargarBandeja()">Refrescar</button>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titulo</th>
+                <th>Flujo</th>
+                <th>Proceso actual</th>
+                <th>Rol responsable</th>
+                <th>Estado</th>
+                <th>Accion</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-bandeja">
+            <tr><td colspan="7" class="texto-suave">Cargando bandeja...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Solo para CAMPISTA: historial de sus solicitudes finalizadas -->
+    <div id="caja-finalizadas" class="caja" style="display: none;">
+        <h3>Mis solicitudes finalizadas</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titulo</th>
+                <th>Flujo</th>
+                <th>Resultado final</th>
+                <th>Finalizado en</th>
+                <th>Detalle</th>
+            </tr>
+            </thead>
+            <tbody id="tbody-finalizadas">
+            <tr><td colspan="6" class="texto-suave">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ws.js}"></script>
+<script th:src="@{/js/bandeja.js}"></script>
+</body>
+</html>

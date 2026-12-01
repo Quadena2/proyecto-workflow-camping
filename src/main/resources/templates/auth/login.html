@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar sesion - Camping Workflow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-caja caja">
+    <h2>Camping Workflow Engine</h2>
+    <p class="texto-suave">Ingresa con tu usuario asignado segun tu rol.</p>
+
+    <div class="alerta visible alerta-error" th:if="${param.error}">
+        Usuario o contrasena incorrectos (o cuenta desactivada).
+    </div>
+    <div class="alerta visible alerta-info" th:if="${param.logout}">
+        Sesion cerrada correctamente.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="campo">
+            <label for="username">Usuario</label>
+            <input type="text" id="username" name="username" required autofocus>
+        </div>
+        <div class="campo">
+            <label for="password">Contrasena</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" style="width: 100%;">Ingresar</button>
+    </form>
+
+    <hr style="margin: 18px 0; border: 0; border-top: 1px solid #e0e0e0;">
+    <p class="texto-suave" style="margin-bottom: 6px;"><strong>Usuarios de prueba (data.sql):</strong></p>
+    <table>
+        <thead>
+        <tr>
+            <th>Rol</th>
+            <th>Usuario</th>
+            <th>Clave</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr><td>ADMIN</td><td>admin</td><td>admin123</td></tr>
+        <tr><td>CAMPISTA</td><td>user1 / user2</td><td>user123</td></tr>
+        <tr><td>RECEPCION</td><td>recepcion1</td><td>recepcion123</td></tr>
+        <tr><td>ALMACEN</td><td>almacen1</td><td>almacen123</td></tr>
+        <tr><td>GUARDAPARQUE</td><td>guardaparque1</td><td>guarda123</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
